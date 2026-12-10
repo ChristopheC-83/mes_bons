@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mes Bons
 
-## Getting Started
+Portefeuille mobile privé pour importer des bons Giftéo Castorama et présenter
+leur code-barres d’origine en caisse.
 
-First, run the development server:
+Ce premier jalon est réservé au développement local. Il ne contient pas encore
+l’authentification nécessaire à une mise en ligne.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Prérequis
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Node.js 20.19 ou plus récent ;
+- une base PostgreSQL Neon dédiée au développement ;
+- DATABASE_URL défini uniquement dans un fichier .env local.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Ne placez jamais une URL de connexion, un vrai PDF, un PIN ou un code-barres
+dans Git. Le fichier .env.example ne contient qu’une valeur fictive.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Installation
 
-## Learn More
+    npm install
+    Copy-Item .env.example .env
 
-To learn more about Next.js, take a look at the following resources:
+Remplacez ensuite la valeur fictive de DATABASE_URL dans .env, sans la partager
+dans le chat ni la versionner.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Générez le client Prisma et appliquez la migration sur la base de développement
+prévue pour ce test :
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+    npm run prisma:generate
+    npm run db:migrate
 
-## Deploy on Vercel
+La migration initiale peut aussi être appliquée sans créer de nouvelle
+migration :
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+    npx prisma migrate deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Utilisation locale
+
+Sur l’ordinateur :
+
+    npm run dev
+
+Puis ouvrez [http://localhost:3000](http://localhost:3000).
+
+Pour tester depuis un téléphone connecté au même réseau Wi-Fi :
+
+    npm run dev:phone
+    ipconfig
+
+Ouvrez http://ADRESSE_IP_LOCALE:3000 sur le téléphone. Autorisez le port dans
+le pare-feu uniquement pour le réseau privé si Windows le demande. N’utilisez
+pas de tunnel public : les routes d’import et de code-barres ne sont disponibles
+qu’en mode développement.
+
+## Vérifications
+
+    npm test
+    npm run lint
+    npx tsc --noEmit
+    npm run build
+
+Les tests génèrent en mémoire des PDF entièrement fictifs, avec un faux
+code-barres vectoriel. Ils couvrent l’import d’un lot, l’isolation d’un fichier
+invalide, la déduplication après renommage, la préservation du solde et deux
+imports simultanés.
+
+## Limites du jalon
+
+- La disposition du vrai PDF Giftéo Castorama n’a pas encore été validée.
+- Le recadrage détecte les barres vectorielles sur la page rendue ; il doit être
+  vérifié avec le vrai spécimen puis avec un lecteur en magasin.
+- Neon n’est utilisé que lorsque DATABASE_URL est configurée. Aucune migration
+  distante n’est lancée automatiquement.
+- L’authentification, Gmail, les débits, l’historique complet et les autres
+  enseignes restent hors périmètre.

@@ -1,3 +1,43 @@
+# Mes Bons
+
+## Produit
+
+Mes Bons est un portefeuille mobile privé, partagé par deux personnes.
+Les bons d’achat Giftéo sont importés automatiquement depuis les e-mails
+de livraison. Chaque PDF correspond à un bon. En caisse, l’utilisateur
+ouvre la carte pour présenter son code-barres d’origine.
+
+## Conventions techniques
+
+- Utiliser Next.js App Router, TypeScript, Tailwind et Prisma avec PostgreSQL sur Neon.
+- Commandes usuelles : `npm run dev`, `npm run dev:phone`, `npm run lint`,
+  `npm test`, `npm run build`, `npm run prisma:generate` et `npm run db:migrate`.
+- Garder l’import des PDF indépendant de leur mode de réception afin de
+  réutiliser le même traitement depuis un fichier local ou un e-mail.
+- Stocker les montants en centimes entiers et les numéros de bons comme chaînes.
+- Garantir en base l’unicité du numéro de bon par enseigne et par portefeuille.
+  Un réimport doit préserver le solde et l’historique existants.
+- Traiter les numéros de bons et les PIN comme des chaînes afin de conserver
+  leurs éventuels zéros initiaux.
+
+## Règles métier
+
+- Distinguer la valeur faciale, le prix payé et le solde disponible.
+- Pour un ancien bon importé sans solde connu, afficher « Solde à vérifier ».
+- Un bon à 0 € quitte le portefeuille actif et reste dans l’historique.
+  Une erreur de saisie ou un solde accidentel doit pouvoir être corrigé.
+- Utiliser le solde de l’enseigne lorsqu’une consultation automatisée fiable
+  est disponible. Conserver la saisie manuelle pour les autres cas.
+- Préserver le dernier solde connu si une actualisation échoue.
+
+## Données privées
+
+- Garder l’accès aux bons limité aux membres du portefeuille.
+- Ne jamais versionner de vrais bons, de PIN ni de secrets de connexion.
+- Garder les numéros complets, les PIN et les codes-barres hors des logs.
+- Fournir un `.env.example` avec des valeurs fictives.
+- Utiliser exclusivement des données fictives dans les fichiers de test versionnés.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
