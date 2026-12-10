@@ -21,7 +21,8 @@ dans Git. Le fichier .env.example ne contient qu’une valeur fictive.
     Copy-Item .env.example .env
 
 Remplacez ensuite la valeur fictive de DATABASE_URL dans .env, sans la partager
-dans le chat ni la versionner.
+dans le chat ni la versionner. Pour conserver la vérification TLS stricte avec
+les versions futures de PostgreSQL, utilisez sslmode=verify-full dans cette URL.
 
 Générez le client Prisma et appliquez la migration sur la base de développement
 prévue pour ce test :
